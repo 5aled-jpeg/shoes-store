@@ -15,8 +15,6 @@ import { DEFAULT_CONFIG, CONFIG } from "./gridConfig";
 import {
   rigState,
   calculateGridDimensions,
-  EMPTY_COLORS,
-  matchesFilter,
 } from "./gridState";
 import { useGridConfig } from "./useGridConfig";
 import { Rig } from "./Rig";
@@ -86,9 +84,6 @@ export default function ShoeGrid() {
     return () => window.removeEventListener("resize", updateResponsiveZoom);
   }, []);
 
-  const [activeFilter, setActiveFilter] = useState("all"); // 'all' | 'leather' | 'budget'
-  const [colorFilter, setColorFilter] = useState(EMPTY_COLORS);
-
   const collectionsData = useMemo(() => {
     return CATEGORY_DEFS.map((cat) =>
       shoes.filter((s) => Array.isArray(s.collections) && s.collections.includes(cat.slug))
@@ -131,19 +126,11 @@ export default function ShoeGrid() {
       return [...exitingLayers, newLayer];
     });
     setActiveCollectionIdx(index);
-    setActiveFilter("all");
-    setColorFilter(EMPTY_COLORS);
     rigState.target.set(0, 2, 0);
     rigState.activeId = null;
     setTimeout(() => {
       setGridLayers((prev) => prev.filter((layer) => layer.mode === "enter"));
     }, CONFIG.cleanupTimeout);
-  };
-
-  const handleFilterChange = (filter) => {
-    if (filter === activeFilter) return;
-    setActiveFilter(filter);
-    rigState.activeId = null;
   };
 
   const handleZoomTrigger = (target) => {
@@ -159,11 +146,7 @@ export default function ShoeGrid() {
 
   const activeLayer = gridLayers[gridLayers.length - 1];
 
-  const filteredItemCount = useMemo(() => {
-    return activeLayer.items.filter((item) =>
-      matchesFilter(item, activeFilter, colorFilter)
-    ).length;
-  }, [activeLayer.items, activeFilter, colorFilter]);
+  const filteredItemCount = activeLayer.items.length;
 
   const activeDims = calculateGridDimensions(filteredItemCount);
 
@@ -232,8 +215,6 @@ export default function ShoeGrid() {
                 gridVisible={layer.mode === "enter"}
                 transitionStartTime={layer.startTime}
                 interactive={layer.mode === "enter" && !isDetailsOpen}
-                filter={activeFilter}
-                colorFilter={colorFilter}
                 onSelectShoe={(sel) => {
                   rigState.activeId = null;
                   setSelection(sel);
@@ -265,8 +246,6 @@ export default function ShoeGrid() {
           setZoomTrigger={handleZoomTrigger}
           isZoomedIn={isZoomedIn}
           hasActiveSelection={hasActiveSelection}
-          activeFilter={activeFilter}
-          onFilterChange={handleFilterChange}
         />
       </div>
       {selection && (
