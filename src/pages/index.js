@@ -10,8 +10,11 @@ export default function HomePage() {
   return (
     <>
       <Head>
-        <title>Shoe Finder</title>
-        <meta name="description" content="Explore our endless collection of sneakers" />
+        <title>STARS — Footwear Collection</title>
+        <meta
+          name="description"
+          content="Explore the STARS footwear collection across curated seasonal drops."
+        />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <link rel="icon" href="/favicon.ico" />
       </Head>

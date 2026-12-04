@@ -1,11 +1,17 @@
 uniform sampler2D uTexture;
 uniform float uOpacity;
 uniform float uActive;
+uniform float uHover;
 varying vec2 vUv;
 
 void main() {
   vec4 texColor = texture2D(uTexture, vUv);
+  if (texColor.a < 0.01) discard;
+
   vec3 baseColor = texColor.rgb;
+
+  // Subtle luminance lift when hovering a floating shoe
+  baseColor += vec3(0.025) * uHover * (1.0 - uActive);
 
   if (uActive < 0.01) {
     gl_FragColor = vec4(baseColor, texColor.a * uOpacity);

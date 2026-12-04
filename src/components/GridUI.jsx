@@ -1,34 +1,39 @@
 import React from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { CONFIG } from "./grid/gridConfig";
-// 1. THE PHYSICS
+
 // High stiffness, moderate damping = "Snappy but smooth" (Apple feel)
 const islandTransition = {
   type: "spring",
   stiffness: 500,
-  damping: 30,
+  damping: 32,
   mass: 1,
 };
 
+const glassSurfaceStyle = {
+  background:
+    "linear-gradient(135deg, rgba(255, 240, 235, 0.45) 0%, rgba(255, 255, 255, 0.35) 50%, rgba(245, 235, 255, 0.45) 100%)",
+  backdropFilter: "blur(40px) saturate(200%)",
+  WebkitBackdropFilter: "blur(40px) saturate(200%)",
+  border: "1px solid rgba(255, 255, 255, 0.35)",
+  boxShadow:
+    "0 8px 32px rgba(0, 0, 0, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.55)",
+};
+
 export function UnifiedControlBar({
+  collections = [],
   currentCollection,
   onSwitch,
   setZoomTrigger,
   isZoomedIn,
   hasActiveSelection,
-  nikeFilter,
+  activeFilter,
   onFilterChange,
 }) {
-  const collections = [
-    "Nike",
-    "New Balance",
-    "Under $150",
-  ];
-
-  const nikeFilters = [
+  const subFilters = [
     { id: "all", label: "All" },
-    { id: "jordan", label: "Jordan" },
-    { id: "dunk", label: "Dunk" },
+    { id: "leather", label: "Cuir" },
+    { id: "budget", label: "Under 5,000 DA" },
   ];
 
   return (
@@ -36,73 +41,46 @@ export function UnifiedControlBar({
       className="control-bar-container"
       style={{
         position: "fixed",
-        bottom: "40px",
+        bottom: "20px",
         left: "0",
         right: "0",
         display: "flex",
-        justifyContent: "center",
-        alignItems: "flex-end",
+        flexDirection: "column",
+        justifyContent: "flex-end",
+        alignItems: "center",
+        gap: "6px",
         zIndex: 100,
         pointerEvents: "none",
+        padding: "0 12px",
       }}
     >
-      {/* 
-        THE ISLAND CONTAINER
-        - layout: Animates width/height changes
-        - borderRadius: 32px is standard for pill shapes
-      */}
+      {/* TIER 1 (TOP): Action / Zoom + Sub-filters (or Zoom Out / Buy Now when focused) */}
       <motion.div
         className="control-bar-island"
         layout
         transition={islandTransition}
         style={{
-          background:
-            "linear-gradient(135deg, rgba(255, 240, 235, 0.4) 0%, rgba(255, 255, 255, 0.3) 50%, rgba(245, 235, 255, 0.4) 100%)", // Very subtle orange to purple gradient for glassy depth
-          backdropFilter: "blur(40px) saturate(200%)", // Increased blur for more glassy feel
-          WebkitBackdropFilter: "blur(40px) saturate(200%)", // Safari support
+          ...glassSurfaceStyle,
           borderRadius: "32px",
-          border: "1px solid rgba(255, 255, 255, 0.3)", // Subtle white border for glass edge
-          boxShadow:
-            "0 8px 32px rgba(0, 0, 0, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.5)", // Soft shadow + inner highlight
           padding: "6px",
           display: "flex",
           alignItems: "center",
           pointerEvents: "auto",
-          height: "56px",
-          overflow: "hidden", // Crucial for clipping content during resize
+          height: "52px",
+          overflow: "hidden",
+          maxWidth: "calc(100vw - 24px)",
         }}
       >
-        {/* 
-          mode="popLayout" is CRITICAL. 
-          It lets the outgoing component "pop" out of the layout flow 
-          so the container can instantly shrink/grow to the new content's size.
-        */}
         <AnimatePresence mode="popLayout" initial={false}>
           {hasActiveSelection ? (
-            /* ---------------- STATE 1: BUY NOW (Active Selection) ---------------- */
             <motion.button
               key="buy-now-mode"
-              initial={{
-                opacity: 0,
-                scale: 0.9,
-                filter: "blur(4px)",
-              }}
-              animate={{
-                opacity: 1,
-                scale: 1,
-                filter: "blur(0px)",
-              }}
-              exit={{
-                opacity: 0,
-                scale: 0.9,
-                filter: "blur(4px)",
-              }}
-              transition={{
-                ...islandTransition,
-                opacity: { duration: 0.2 },
-              }}
+              initial={{ opacity: 0, scale: 0.9, filter: "blur(4px)" }}
+              animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
+              exit={{ opacity: 0, scale: 0.9, filter: "blur(4px)" }}
+              transition={{ ...islandTransition, opacity: { duration: 0.2 } }}
               onClick={() => {
-                // Handle buy now action
+                // Kept intact for next-phase custom action
               }}
               style={{
                 background: "#000",
@@ -110,7 +88,7 @@ export function UnifiedControlBar({
                 border: "none",
                 borderRadius: "24px",
                 padding: "0 24px",
-                height: "44px",
+                height: "40px",
                 fontSize: "14px",
                 fontWeight: "600",
                 cursor: "pointer",
@@ -123,28 +101,12 @@ export function UnifiedControlBar({
               Buy Now
             </motion.button>
           ) : isZoomedIn ? (
-            /* ---------------- STATE 2: COMPACT (Zoomed In) ---------------- */
             <motion.div
               key="compact-mode"
-              initial={{
-                opacity: 0,
-                scale: 0.5,
-                filter: "blur(4px)",
-              }}
-              animate={{
-                opacity: 1,
-                scale: 1,
-                filter: "blur(0px)",
-              }}
-              exit={{
-                opacity: 0,
-                scale: 0.5,
-                filter: "blur(4px)",
-              }}
-              transition={{
-                ...islandTransition,
-                opacity: { duration: 0.2 },
-              }}
+              initial={{ opacity: 0, scale: 0.5, filter: "blur(4px)" }}
+              animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
+              exit={{ opacity: 0, scale: 0.5, filter: "blur(4px)" }}
+              transition={{ ...islandTransition, opacity: { duration: 0.2 } }}
               style={{ display: "flex" }}
             >
               <ControlButton
@@ -154,231 +116,127 @@ export function UnifiedControlBar({
               />
             </motion.div>
           ) : (
-            /* ---------------- STATE 2: EXPANDED (Zoomed Out) ---------------- */
             <motion.div
               key="expanded-mode"
-              initial={{
-                opacity: 0,
-                scale: 0.9,
-                filter: "blur(4px)",
-              }}
-              animate={{
-                opacity: 1,
-                scale: 1,
-                filter: "blur(0px)",
-              }}
-              exit={{
-                opacity: 0,
-                scale: 0.9,
-                filter: "blur(4px)",
-              }}
-              transition={{
-                ...islandTransition,
-                opacity: { duration: 0.2 },
-              }}
+              initial={{ opacity: 0, scale: 0.9, filter: "blur(4px)" }}
+              animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
+              exit={{ opacity: 0, scale: 0.9, filter: "blur(4px)" }}
+              transition={{ ...islandTransition, opacity: { duration: 0.2 } }}
               style={{
                 display: "flex",
                 alignItems: "center",
-                gap: "8px",
+                gap: "6px",
               }}
             >
               <ControlButton
                 icon="add"
-                onClick={() =>
-                  setZoomTrigger(CONFIG.zoomIn)
-                }
+                onClick={() => setZoomTrigger(CONFIG.zoomIn)}
                 label="Zoom In"
               />
 
               {/* Vertical Divider */}
-              <motion.div
-                layout
-                initial={{ opacity: 0, height: 0 }}
-                animate={{ opacity: 1, height: "24px" }}
-                transition={{ delay: 0.1 }}
+              <div
                 style={{
                   width: "1px",
+                  height: "22px",
                   background: "rgba(0,0,0,0.08)",
                   margin: "0 2px",
-                  boxShadow:
-                    "0 0 1px rgba(255, 255, 255, 0.3)", // Subtle highlight for glassy feel
+                  boxShadow: "0 0 1px rgba(255, 255, 255, 0.3)",
                 }}
               />
 
-              {/* Collection Tabs Group */}
-              <div style={{ display: "flex", gap: "2px" }}>
-                {collections.map((name, index) => {
-                  const isActive =
-                    currentCollection === index;
-                  return (
-                    <TabButton
-                      key={name}
-                      isActive={isActive}
-                      onClick={() => onSwitch(index)}
-                    >
-                      {name}
-                    </TabButton>
-                  );
-                })}
-              </div>
-
-              {/* Nike Filters - only show when Nike collection is active (desktop only) */}
-              {currentCollection === 0 && (
-                <div className="desktop-filters">
-                  {/* Vertical Divider */}
-                  <motion.div
-                    layout
-                    initial={{ opacity: 0, scaleX: 0 }}
-                    animate={{ opacity: 1, scaleX: 1 }}
-                    transition={islandTransition}
-                    style={{
-                      width: "1px",
-                      height: "24px",
-                      background: "rgba(0,0,0,0.08)",
-                      margin: "0 6px",
-                      transformOrigin: "center",
-                    }}
-                  />
-
-                  {/* Filter Chips */}
-                  <motion.div
-                    layout
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    transition={islandTransition}
-                    style={{ display: "flex", gap: "4px" }}
+              {/* Sub-filter Chips */}
+              <div style={{ display: "flex", alignItems: "center", gap: "4px" }}>
+                {subFilters.map((filter) => (
+                  <FilterChip
+                    key={filter.id}
+                    isActive={activeFilter === filter.id}
+                    onClick={() => onFilterChange(filter.id)}
+                    layoutGroup="top-filters"
                   >
-                    {nikeFilters.map((filter) => (
-                      <FilterChip
-                        key={filter.id}
-                        isActive={nikeFilter === filter.id}
-                        onClick={() => onFilterChange(filter.id)}
-                        layoutGroup="desktop"
-                      >
-                        {filter.label}
-                      </FilterChip>
-                    ))}
-                  </motion.div>
-                </div>
-              )}
-
+                    {filter.label}
+                  </FilterChip>
+                ))}
+              </div>
             </motion.div>
           )}
         </AnimatePresence>
       </motion.div>
 
-      {/* Mobile Nike Filters - appears above main bar */}
+      {/* TIER 2 (BELOW): Separated Categories Pill */}
       <AnimatePresence>
-        {currentCollection === 0 && !isZoomedIn && !hasActiveSelection && (
-          <motion.div
-            className="mobile-filters"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 20 }}
-            transition={islandTransition}
+        {!isZoomedIn && !hasActiveSelection && (
+          <motion.nav
+            aria-label="Shoe categories"
+            className="categories-bar-island"
+            initial={{ opacity: 0, y: 16, scale: 0.96, filter: "blur(4px)" }}
+            animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
+            exit={{ opacity: 0, y: 16, scale: 0.96, filter: "blur(4px)" }}
+            transition={{ ...islandTransition, opacity: { duration: 0.2 } }}
             style={{
-              position: "absolute",
-              bottom: "70px",
-              left: 0,
-              right: 0,
-              display: "none", // Hidden by default, shown on mobile via CSS
-              justifyContent: "center",
-              pointerEvents: "none",
+              ...glassSurfaceStyle,
+              borderRadius: "28px",
+              padding: "5px",
+              display: "flex",
+              alignItems: "center",
+              gap: "2px",
+              pointerEvents: "auto",
+              maxWidth: "calc(100vw - 24px)",
+              overflowX: "auto",
+              scrollbarWidth: "none",
+              msOverflowStyle: "none",
             }}
           >
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "center",
-                background: "rgba(255, 255, 255, 0.85)",
-                backdropFilter: "blur(40px) saturate(200%)",
-                WebkitBackdropFilter: "blur(40px) saturate(200%)",
-                borderRadius: "20px",
-                border: "1px solid rgba(255, 255, 255, 0.3)",
-                boxShadow: "0 4px 20px rgba(0, 0, 0, 0.08)",
-                padding: "6px 8px",
-                gap: "4px",
-                pointerEvents: "auto",
-              }}
-            >
-              {nikeFilters.map((filter) => (
-                <FilterChip
-                  key={`mobile-${filter.id}`}
-                  isActive={nikeFilter === filter.id}
-                  onClick={() => onFilterChange(filter.id)}
-                  layoutGroup="mobile"
-                >
-                  {filter.label}
-                </FilterChip>
-              ))}
-            </div>
-          </motion.div>
+            {collections.map((name, index) => (
+              <TabButton
+                key={name}
+                isActive={currentCollection === index}
+                onClick={() => onSwitch(index)}
+              >
+                {name}
+              </TabButton>
+            ))}
+          </motion.nav>
         )}
       </AnimatePresence>
 
-      {/* Responsive scaling for shorter viewports (tablets) and mobile */}
       <style>{`
-        .desktop-filters {
-          display: flex;
-          align-items: center;
+        .categories-bar-island::-webkit-scrollbar {
+          display: none;
         }
-        .mobile-filters {
-          display: none !important;
-        }
-        @media (max-height: 800px) {
+        @media (max-height: 760px) {
           .control-bar-container {
-            bottom: 24px !important;
+            bottom: 18px !important;
+            gap: 6px !important;
           }
           .control-bar-island {
-            height: 48px !important;
-            border-radius: 24px !important;
+            height: 46px !important;
+            padding: 4px !important;
+          }
+          .categories-bar-island {
             padding: 4px !important;
           }
         }
-        @media (max-height: 650px) {
+        @media (max-width: 600px) {
           .control-bar-container {
             bottom: 16px !important;
+            gap: 6px !important;
           }
           .control-bar-island {
             height: 44px !important;
-          }
-        }
-        @media (max-width: 768px) {
-          .control-bar-container {
-            bottom: 20px !important;
-          }
-          .control-bar-island {
-            height: 48px !important;
             padding: 4px !important;
-          }
-          .desktop-filters {
-            display: none !important;
-          }
-          .mobile-filters {
-            display: flex !important;
-          }
-        }
-        @media (max-width: 480px) {
-          .control-bar-container {
-            bottom: 16px !important;
-          }
-          .control-bar-island {
-            height: 44px !important;
           }
           .control-button {
-            width: 36px !important;
-            height: 36px !important;
+            width: 34px !important;
+            height: 34px !important;
           }
           .tab-button {
-            padding: 6px 10px !important;
+            padding: 6px 11px !important;
             font-size: 12px !important;
           }
           .filter-chip {
-            padding: 4px 8px !important;
+            padding: 5px 9px !important;
             font-size: 11px !important;
-          }
-          .mobile-filters {
-            bottom: 60px !important;
           }
         }
       `}</style>
@@ -386,12 +244,12 @@ export function UnifiedControlBar({
   );
 }
 
-// --- Sub-components for cleaner code & isolated animations ---
+// --- Sub-components ---
 
 function ControlButton({ onClick, icon, label }) {
   return (
     <motion.button
-      layout="position" // Prevents icon distortion during resize
+      layout="position"
       onClick={onClick}
       className="control-button"
       whileHover={{
@@ -401,8 +259,8 @@ function ControlButton({ onClick, icon, label }) {
       whileTap={{ scale: 0.9 }}
       transition={{ duration: 0.2 }}
       style={{
-        width: "44px",
-        height: "44px",
+        width: "40px",
+        height: "40px",
         borderRadius: "50%",
         border: "none",
         background: "transparent",
@@ -412,14 +270,14 @@ function ControlButton({ onClick, icon, label }) {
         justifyContent: "center",
         cursor: "pointer",
         outline: "none",
+        flexShrink: 0,
       }}
       aria-label={label}
     >
-      {/* Simple SVG Icons instead of text for a sharper look */}
       {icon === "add" ? (
         <svg
-          width="20"
-          height="20"
+          width="18"
+          height="18"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
@@ -432,8 +290,8 @@ function ControlButton({ onClick, icon, label }) {
         </svg>
       ) : (
         <svg
-          width="20"
-          height="20"
+          width="18"
+          height="18"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
@@ -459,14 +317,15 @@ function TabButton({ children, isActive, onClick }) {
         border: "none",
         background: "transparent",
         color: isActive ? "#000" : "#666",
-        padding: "8px 16px",
+        padding: "7px 14px",
         borderRadius: "20px",
-        fontSize: "14px",
-        fontWeight: "600",
+        fontSize: "13px",
+        fontWeight: isActive ? "600" : "500",
         cursor: "pointer",
-        whiteSpace: "nowrap", // Prevents text wrapping during resize
+        whiteSpace: "nowrap",
         zIndex: 1,
         transition: "color 0.2s ease",
+        flexShrink: 0,
       }}
     >
       {children}
@@ -477,13 +336,13 @@ function TabButton({ children, isActive, onClick }) {
           style={{
             position: "absolute",
             inset: 0,
-            background: "rgba(255, 255, 255, 0.6)", // Solid background for active state
+            background: "rgba(255, 255, 255, 0.72)",
             backdropFilter: "blur(20px)",
             WebkitBackdropFilter: "blur(20px)",
             borderRadius: "20px",
-            border: "1px solid rgba(255, 255, 255, 0.4)",
+            border: "1px solid rgba(255, 255, 255, 0.55)",
             boxShadow:
-              "0 2px 8px rgba(0,0,0,0.06), inset 0 1px 0 rgba(255, 255, 255, 0.6)",
+              "0 2px 8px rgba(0,0,0,0.06), inset 0 1px 0 rgba(255, 255, 255, 0.7)",
             zIndex: -1,
           }}
         />
@@ -513,9 +372,9 @@ function FilterChip({ children, isActive, onClick, layoutGroup = "default" }) {
         cursor: "pointer",
         whiteSpace: "nowrap",
         zIndex: 1,
+        flexShrink: 0,
       }}
     >
-      {/* Animated background pill */}
       {isActive && (
         <motion.div
           layoutId={`activeFilterIndicator-${layoutGroup}`}

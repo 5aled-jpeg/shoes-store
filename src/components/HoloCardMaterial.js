@@ -4,13 +4,14 @@ import { extend } from "@react-three/fiber";
 import vertexShader from "@/shaders/holocard.vert";
 import fragmentShader from "@/shaders/holocard.frag";
 
-// --- HOLOGRAPHIC CARD SHADER MATERIAL ---
+// --- EDITORIAL 4:5 CARD SHADER MATERIAL ---
 const HoloCardMaterial = shaderMaterial(
   {
     uTime: 0,
     uTexture: new THREE.Texture(),
     uOpacity: 1,
-    uActive: 0, // 0 = normal, 1 = active/selected
+    uActive: 0,
+    uHover: 0,
   },
   vertexShader,
   fragmentShader

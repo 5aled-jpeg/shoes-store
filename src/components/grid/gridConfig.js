@@ -3,7 +3,9 @@
 export const DEFAULT_CONFIG = {
   gridCols: 8,
   itemSize: 2.5,
-  gap: 0.4,
+  cardAspect: 500 / 340, // Uniform normalized cutout ratio
+  gap: 0.45,
+  gapY: 0.65,
 
   // Physics
   dragSpeed: 2.2,

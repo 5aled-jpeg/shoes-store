@@ -37,35 +37,22 @@ export default function Header() {
           <div
             style={{
               display: "flex",
-              alignItems: "center",
-              gap: "6px",
+              alignItems: "baseline",
+              gap: "8px",
             }}
           >
             <span
               style={{
-                fontFamily:
-                  "'Helvetica Neue', Helvetica, Arial, sans-serif",
-                fontSize: "15px",
-                fontWeight: "700",
-                letterSpacing: "0.12em",
+                fontFamily: "'Playfair Display', Georgia, 'Times New Roman', serif",
+                fontSize: "20px",
+                fontWeight: "600",
+                letterSpacing: "0.14em",
                 color: "#000",
                 textTransform: "uppercase",
+                lineHeight: 1,
               }}
             >
-              PERFECT
-            </span>
-            <span
-              style={{
-                fontFamily:
-                  "'Helvetica Neue', Helvetica, Arial, sans-serif",
-                fontSize: "15px",
-                fontWeight: "300",
-                letterSpacing: "0.12em",
-                color: "#000",
-                textTransform: "uppercase",
-              }}
-            >
-              PAIR
+              STARS
             </span>
           </div>
           <span
@@ -74,10 +61,10 @@ export default function Header() {
                 "'Helvetica Neue', Helvetica, Arial, sans-serif",
               fontSize: "8px",
               fontWeight: "400",
-              letterSpacing: "0.2em",
-              color: "#999",
+              letterSpacing: "0.22em",
+              color: "#888",
               textTransform: "uppercase",
-              marginTop: "-1px",
+              marginTop: "2px",
             }}
           >
             Est. 2026
@@ -93,6 +80,7 @@ export default function Header() {
           alignItems: "center",
           gap: "24px",
           pointerEvents: "auto",
+          marginRight: "96px",
         }}
       >
         <NavItem label="BROWSE" number="01" />
@@ -186,7 +174,7 @@ function QuoteText({ text }) {
         opacity: 0.4,
       }}
     >
-      "{text}"
+      &ldquo;{text}&rdquo;
     </span>
   );
 }

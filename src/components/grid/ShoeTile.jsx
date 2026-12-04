@@ -4,12 +4,12 @@ import React, {
     useState,
     useLayoutEffect,
 } from "react";
-import { useFrame } from "@react-three/fiber";
+import { useFrame, useThree } from "@react-three/fiber";
 import { useTexture, Text } from "@react-three/drei";
 import * as THREE from "three";
 import { easing } from "maath";
 import { CONFIG } from "./gridConfig";
-import { rigState } from "./gridState";
+import { rigState, getCardMetrics } from "./gridState";
 import { CloseButton } from "../CloseButton";
 
 // --- OPTIMIZED COMPONENT: SHOE TILE ---
@@ -22,7 +22,10 @@ export function ShoeTile({
     interactive,
     matchesFilter = true,
     gridHeight,
+    onSelectShoe,
+    isHidden = false,
 }) {
+    const { camera, size } = useThree();
     const ref = useRef();
     const imageRef = useRef();
     const titleRef = useRef();
@@ -69,15 +72,9 @@ export function ShoeTile({
         }
     }, []);
     const imageDims = useMemo(() => {
-        const maxSize = CONFIG.itemSize * 0.9;
-        if (!texture.image)
-            return { width: maxSize, height: maxSize };
-        const imgAspect =
-            texture.image.width / texture.image.height;
-        return imgAspect > 1
-            ? { width: maxSize, height: maxSize / imgAspect }
-            : { width: maxSize * imgAspect, height: maxSize };
-    }, [texture]);
+        const { width, height } = getCardMetrics();
+        return { width, height };
+    }, []);
     useFrame((state, delta) => {
         // OPTIMIZATION 1: If sleeping or ref missing, stop immediately.
         if (!ref.current || isSleep.current) return;
@@ -189,6 +186,10 @@ export function ShoeTile({
             imageRef.current?.material.uOpacity < 0.01 &&
             targetTransitionOpacity < 0.01
         ) {
+            ref.current.visible = false;
+            return;
+        }
+        if (isHidden) {
             ref.current.visible = false;
             return;
         }
@@ -329,6 +330,13 @@ export function ShoeTile({
                 activeDamp,
                 delta
             );
+            easing.damp(
+                imageRef.current.material,
+                "uHover",
+                isHovered && !rigState.isDragging ? 1 : 0,
+                0.15,
+                delta
+            );
             // Animate opacity via shader uniform
             // Use faster damp for filter transitions and focus recovery, slower for grid enter/exit
             let opacityDamp;
@@ -408,12 +416,46 @@ export function ShoeTile({
     });
 
     const handleClick = (e) => {
-        if (!interactive) return;
+        if (!interactive || isHidden) return;
         if (rigState.isDragging) {
             e.stopPropagation();
             return;
         }
         e.stopPropagation();
+
+        if (onSelectShoe && imageRef.current) {
+            imageRef.current.updateWorldMatrix(true, false);
+            const hw = imageDims.width / 2;
+            const hh = imageDims.height / 2;
+            const corners = [
+                new THREE.Vector3(-hw, hh, 0),
+                new THREE.Vector3(hw, hh, 0),
+                new THREE.Vector3(-hw, -hh, 0),
+                new THREE.Vector3(hw, -hh, 0),
+            ];
+            let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+            for (const c of corners) {
+                c.applyMatrix4(imageRef.current.matrixWorld).project(camera);
+                const sx = (c.x * 0.5 + 0.5) * size.width;
+                const sy = (-c.y * 0.5 + 0.5) * size.height;
+                if (sx < minX) minX = sx;
+                if (sx > maxX) maxX = sx;
+                if (sy < minY) minY = sy;
+                if (sy > maxY) maxY = sy;
+            }
+            onSelectShoe({
+                shoe: data,
+                index,
+                sourceRect: {
+                    left: minX,
+                    top: minY,
+                    width: Math.max(40, maxX - minX),
+                    height: Math.max(40, maxY - minY),
+                },
+            });
+            return;
+        }
+
         if (rigState.activeId === index) {
             rigState.activeId = null;
         } else {
@@ -427,8 +469,12 @@ export function ShoeTile({
             }
         }
     };
-    const textY = -(imageDims.height / 2) - 0.25;
+    const textY = -(imageDims.height / 2) - 0.14;
     const isActive = rigState.activeId === index;
+    const displayTitle =
+        data.title && data.title.length > 38
+            ? `${data.title.slice(0, 36).trim()}…`
+            : data.title;
     return (
         <group ref={ref}>
             <mesh
@@ -438,8 +484,8 @@ export function ShoeTile({
             >
                 <planeGeometry
                     args={[
-                        imageDims.width * 1.1,
-                        imageDims.height * 1.1,
+                        imageDims.width * 1.05,
+                        imageDims.height * 1.05,
                     ]}
                 />
                 <meshBasicMaterial visible={false} />
@@ -460,20 +506,22 @@ export function ShoeTile({
                     <Text
                         ref={titleRef}
                         position={[0, textY, 0.01]}
-                        fontSize={0.1}
-                        color="#000"
+                        fontSize={0.095}
+                        color="#111"
                         anchorY="top"
                         anchorX="center"
-                        maxWidth={2.5}
+                        maxWidth={imageDims.width * 1.15}
+                        textAlign="center"
+                        lineHeight={1.15}
                         fillOpacity={0}
                     >
-                        {data.title}
+                        {displayTitle}
                     </Text>
                     {data.price && (
                         <Text
                             ref={priceRef}
-                            position={[0, textY - 0.22, 0.01]}
-                            fontSize={0.09}
+                            position={[0, textY - 0.25, 0.01]}
+                            fontSize={0.085}
                             color="#555"
                             anchorY="top"
                             anchorX="center"
